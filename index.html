@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rynex Store - Login</title>
+    <style>
+        * { box-sizing: border-box; font-family: 'Inter', sans-serif; margin: 0; padding: 0; }
+        body { background: #000; color: white; display: flex; justify-content: center; align-items: center; height: 100vh; overflow: hidden; }
+        
+        #stars-container { position: fixed; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+        .star { position: absolute; background: white; border-radius: 50%; opacity: 0.5; animation: move linear infinite; }
+        @keyframes move { from { transform: translateY(0); } to { transform: translateY(-100vh); } }
+
+        .login-box { 
+            background: rgba(255, 255, 255, 0.05); 
+            padding: 40px; 
+            border-radius: 20px; 
+            border: 1px solid rgba(255, 255, 255, 0.1); 
+            backdrop-filter: blur(10px); 
+            width: 100%; 
+            max-width: 380px; 
+            text-align: center; 
+            z-index: 10;
+        }
+        h2 { margin-bottom: 30px; letter-spacing: 2px; text-transform: uppercase; }
+        input { width: 100%; padding: 12px; margin-bottom: 15px; background: rgba(255, 255, 255, 0.05); border: 1px solid #333; border-radius: 8px; color: white; outline: none; }
+        input:focus { border-color: #fff; }
+        
+        .login-btn { width: 100%; padding: 12px; background: #fff; color: #000; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; transition: 0.3s; }
+        .login-btn:hover { background: #ccc; }
+        
+        .signup-link { margin-top: 20px; font-size: 14px; color: #888; }
+        .signup-link a { color: #fff; text-decoration: none; font-weight: bold; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <div id="stars-container"></div>
+
+    <div class="login-box">
+        <h2>Rynex Store</h2>
+        <form onsubmit="handleLogin(event)">
+            <input type="email" id="loginEmail" placeholder="Email Address" required>
+            <input type="password" id="loginPassword" placeholder="Password" required>
+            <button type="submit" class="login-btn">Login</button>
+        </form>
+        
+        <div class="signup-link">
+            Don't have an account? <a href="signup.html">Create Account</a>
+        </div>
+    </div>
+
+    <script>
+        function handleLogin(event) {
+            event.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            const pass = document.getElementById('loginPassword').value;
+
+            // 1. Signup එකේදී සේව් කළ සියලුම යූසර්ලා ලබා ගැනීම
+            let users = JSON.parse(localStorage.getItem('rynex_users')) || [];
+            
+            // 2. ලබා දුන් Email සහ Password එක ගැලපෙන කෙනෙක් සිටීදැයි පරීක්ෂා කිරීම
+            const user = users.find(u => u.email === email && u.password === pass);
+
+            if (user) {
+                // 3. ලොග් වූ යූසර්ගේ ID එක සහ නම තාවකාලිකව සේව් කිරීම
+                localStorage.setItem('current_user_id', user.userId);
+                localStorage.setItem('user_name', user.name);
+                
+                alert("Login සාර්ථකයි! Dashboard වෙත යොමු කෙරේ.");
+                
+                // 4. Dashboard (home.html) එකට යොමු කිරීම
+                window.location.href = "home.html"; 
+            } else {
+                // 5. දත්ත වැරදි නම් පණිවිඩයක් පෙන්වීම
+                alert("ඊමේල් ලිපිනය හෝ මුරපදය වැරදියි! කරුණාකර නැවත උත්සාහ කරන්න.");
+            }
+        }
+
+        // Star animation
+        const container = document.getElementById('stars-container');
+        for (let i = 0; i < 50; i++) {
+            const star = document.createElement('div');
+            star.className = 'star';
+            star.style.width = star.style.height = Math.random() * 2 + 'px';
+            star.style.left = Math.random() * 100 + 'vw';
+            star.style.top = Math.random() * 100 + 'vh';
+            star.style.animationDuration = (Math.random() * 30 + 20) + 's';
+            container.appendChild(star);
+        }
+    </script>
+</body>
+</html>

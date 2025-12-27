@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rynex Store - Create Account</title>
+    <style>
+        * { box-sizing: border-box; font-family: 'Inter', sans-serif; margin: 0; padding: 0; }
+        body { background: #000; color: white; display: flex; justify-content: center; align-items: center; height: 100vh; overflow: hidden; }
+        
+        #stars-container { position: fixed; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+        .star { position: absolute; background: white; border-radius: 50%; opacity: 0.5; animation: move linear infinite; }
+        @keyframes move { from { transform: translateY(0); } to { transform: translateY(-100vh); } }
+
+        .signup-box { 
+            background: rgba(255, 255, 255, 0.05); 
+            padding: 40px; 
+            border-radius: 20px; 
+            border: 1px solid rgba(255, 255, 255, 0.1); 
+            backdrop-filter: blur(10px); 
+            width: 100%; 
+            max-width: 380px; 
+            text-align: center; 
+            position: relative;
+            z-index: 10;
+        }
+        h2 { margin-bottom: 25px; letter-spacing: 2px; text-transform: uppercase; }
+        p.sub-text { color: #888; font-size: 13px; margin-bottom: 20px; }
+        
+        input { width: 100%; padding: 12px; margin-bottom: 15px; background: rgba(255, 255, 255, 0.05); border: 1px solid #333; border-radius: 8px; color: white; outline: none; }
+        input:focus { border-color: #fff; }
+        
+        .signup-btn { width: 100%; padding: 12px; background: #fff; color: #000; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; transition: 0.3s; margin-top: 10px; }
+        .signup-btn:hover { background: #ccc; }
+        
+        .login-link { margin-top: 25px; font-size: 14px; color: #888; position: relative; z-index: 20; }
+        .login-link a { 
+            color: #fff !important; 
+            text-decoration: underline !important; 
+            font-weight: bold; 
+            cursor: pointer !important;
+            padding: 5px;
+            display: inline-block;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="stars-container"></div>
+
+    <div class="signup-box">
+        <h2>Join Rynex</h2>
+        <p class="sub-text">Create an account to start your journey.</p>
+        
+        <form onsubmit="handleSignup(event)">
+            <input type="text" id="signupName" placeholder="Full Name" required>
+            <input type="email" id="signupEmail" placeholder="Email Address" required>
+            <input type="password" id="signupPassword" placeholder="Create Password" required>
+            <button type="submit" class="signup-btn">Create Account</button>
+        </form>
+        
+        <div class="login-link">
+            Already have an account? <a href="index.html">Login Here</a>
+        </div>
+    </div>
+
+    <script>
+        function handleSignup(event) {
+            event.preventDefault();
+            
+            const name = document.getElementById('signupName').value;
+            const email = document.getElementById('signupEmail').value;
+            const password = document.getElementById('signupPassword').value;
+
+            // 1. කලින් සේව් කළ යූසර්ලා ලැයිස්තුව ගැනීම
+            let users = JSON.parse(localStorage.getItem('rynex_users')) || [];
+
+            // 2. Email එක දැනටමත් තියෙනවද බලන්න
+            if (users.find(u => u.email === email)) {
+                alert("මෙම Email එක දැනටමත් භාවිතා කර ඇත!");
+                return;
+            }
+
+            // 3. අනුපිළිවෙලට අලුත් ID එකක් සෑදීම
+            // පද්ධතියේ දැනට සිටින ගණනට 1ක් එකතු කර එය ඉලක්කම් 6ක අංකයක් කරයි
+            const nextNumber = users.length + 1;
+            const formattedNumber = String(nextNumber).padStart(6, '0');
+            const userId = "RYN-" + formattedNumber; 
+
+            // 4. අලුත් යූසර් දත්ත සකස් කිරීම
+            const newUser = {
+                userId: userId,
+                name: name,
+                email: email,
+                password: password
+            };
+
+            // 5. සේව් කිරීම
+            users.push(newUser);
+            localStorage.setItem('rynex_users', JSON.stringify(users));
+
+            alert("ලියාපදිංචිය සාර්ථකයි!\nඔබේ User ID එක: " + userId);
+            
+            // ලොගින් පේජ් එකට යැවීම
+            window.location.href = "index.html"; 
+        }
+
+        // Star animation
+        const container = document.getElementById('stars-container');
+        for (let i = 0; i < 50; i++) {
+            const star = document.createElement('div');
+            star.className = 'star';
+            star.style.width = star.style.height = Math.random() * 2 + 'px';
+            star.style.left = Math.random() * 100 + 'vw';
+            star.style.top = Math.random() * 100 + 'vh';
+            star.style.animationDuration = (Math.random() * 30 + 20) + 's';
+            container.appendChild(star);
+        }
+    </script>
+</body>
+</html>

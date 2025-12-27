@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rynex Admin - Dashboard</title>
+    <style>
+        * { box-sizing: border-box; font-family: 'Inter', sans-serif; margin: 0; padding: 0; }
+        body { background: #080808; color: white; padding: 30px; }
+        .admin-container { max-width: 1100px; margin: auto; }
+        
+        h1 { margin-bottom: 30px; border-left: 5px solid #f1c40f; padding-left: 15px; font-size: 24px; }
+        h2 { font-size: 16px; color: #888; margin: 40px 0 15px; text-transform: uppercase; letter-spacing: 1px; }
+
+        .price-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; }
+        .card { background: #111; border: 1px solid #222; padding: 20px; border-radius: 15px; }
+        
+        label { display: block; font-size: 11px; color: #666; margin-bottom: 5px; }
+        input { width: 100%; padding: 10px; background: #000; border: 1px solid #333; color: #f1c40f; border-radius: 8px; outline: none; margin-bottom: 15px; }
+        
+        .save-btn { width: 100%; padding: 15px; background: #f1c40f; color: #000; border: none; border-radius: 10px; font-weight: bold; cursor: pointer; transition: 0.3s; margin-top: 10px; }
+        .save-btn:hover { background: #fff; }
+
+        /* Order Table */
+        .order-section { background: #111; border: 1px solid #222; border-radius: 15px; overflow: hidden; margin-top: 20px; }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: left; }
+        th { background: #1a1a1a; color: #888; padding: 15px; text-transform: uppercase; font-size: 11px; }
+        td { padding: 15px; border-bottom: 1px solid #222; }
+        tr:hover { background: rgba(255,255,255,0.02); }
+        
+        /* Status Styles */
+        .status-btn { cursor: pointer; padding: 5px 10px; border-radius: 5px; font-weight: bold; font-size: 11px; display: inline-block; }
+        .status-pending { background: rgba(241, 196, 15, 0.2); color: #f1c40f; }
+        .status-completed { background: rgba(46, 204, 113, 0.2); color: #2ecc71; }
+        
+        .clear-btn { background: #e74c3c; color: white; border: none; padding: 8px 15px; border-radius: 5px; cursor: pointer; font-size: 11px; margin-bottom: 15px; }
+    </style>
+</head>
+<body>
+
+    <div class="admin-container">
+        <h1>Admin Control Panel</h1>
+
+        <h2 style="color: #2ecc71;">📦 Customer Orders List</h2>
+        <button class="clear-btn" onclick="clearOrders()">Clear All Orders History</button>
+        <div class="order-section">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>User ID</th>
+                        <th>Item</th>
+                        <th>Price</th>
+                        <th>Method</th>
+                        <th>Status (Click to Change)</th>
+                    </tr>
+                </thead>
+                <tbody id="orderTableBody"></tbody>
+            </table>
+        </div>
+
+        <h2 style="color: #f1c40f;">✨ Special Flash Offers</h2>
+        <div class="price-grid">
+            <div class="card" style="border-color: #f1c40f;">
+                <label>Offer 1 Name</label>
+                <input type="text" id="offer_ai_name">
+                <label>Offer 1 Price</label>
+                <input type="text" id="offer_ai">
+            </div>
+            <div class="card" style="border-color: #2ecc71;">
+                <label>Offer 2 Name</label>
+                <input type="text" id="offer_stream_name">
+                <label>Offer 2 Price</label>
+                <input type="text" id="offer_stream">
+            </div>
+        </div>
+
+        <h2>Standard Plans</h2>
+        <div class="price-grid">
+            <div class="card">
+                <label>AI Pack (3M / 12M)</label>
+                <input type="text" id="ai_3" placeholder="3 Month">
+                <input type="text" id="ai_12" placeholder="12 Month">
+            </div>
+            <div class="card">
+                <label>Entertainment (3M / 12M)</label>
+                <input type="text" id="ent_3" placeholder="3 Month">
+                <input type="text" id="ent_12" placeholder="12 Month">
+            </div>
+            <div class="card">
+                <label>Learning (3M / 12M)</label>
+                <input type="text" id="learn_3" placeholder="3 Month">
+                <input type="text" id="learn_12" placeholder="12 Month">
+            </div>
+            <div class="card">
+                <label>Tradingview (3M / 12M)</label>
+                <input type="text" id="trade_3" placeholder="3 Month">
+                <input type="text" id="trade_12" placeholder="12 Month">
+            </div>
+            <div class="card">
+                <label>Combo Yearly 🔥</label>
+                <input type="text" id="combo_12">
+            </div>
+        </div>
+
+        <button class="save-btn" onclick="savePrices()">Update Store Prices</button>
+    </div>
+
+    <script>
+        window.onload = function() {
+            loadPrices();
+            loadOrders();
+        };
+
+        // Orders Load & Status Toggle
+        function loadOrders() {
+            const orders = JSON.parse(localStorage.getItem('rynex_orders')) || [];
+            const tbody = document.getElementById('orderTableBody');
+            tbody.innerHTML = "";
+
+            if (orders.length === 0) {
+                tbody.innerHTML = "<tr><td colspan='6' style='text-align:center; color:#555;'>No orders found.</td></tr>";
+                return;
+            }
+
+            orders.forEach((order, index) => {
+                const tr = document.createElement('tr');
+                const statusClass = order.status === 'Completed' ? 'status-completed' : 'status-pending';
+                
+                tr.innerHTML = `
+                    <td style="color:#666">${order.date}</td>
+                    <td style="font-family:monospace; color:#2ecc71">${order.userId}</td>
+                    <td>${order.item}</td>
+                    <td style="font-weight:bold">${order.price}</td>
+                    <td>${order.method || 'N/A'}</td>
+                    <td><span class="status-btn ${statusClass}" onclick="toggleStatus(${index})">${order.status}</span></td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function toggleStatus(index) {
+            let orders = JSON.parse(localStorage.getItem('rynex_orders')) || [];
+            if (orders[index]) {
+                // Toggle between Pending and Completed
+                orders[index].status = (orders[index].status === "Pending") ? "Completed" : "Pending";
+                localStorage.setItem('rynex_orders', JSON.stringify(orders));
+                loadOrders(); // Refresh table
+            }
+        }
+
+        function clearOrders() {
+            if(confirm("Are you sure you want to clear all order history?")) {
+                localStorage.removeItem('rynex_orders');
+                loadOrders();
+            }
+        }
+
+        // Prices Load & Save
+        function loadPrices() {
+            const saved = JSON.parse(localStorage.getItem('rynex_prices')) || {};
+            const keys = ['ai_3','ai_12','ent_3','ent_12','learn_3','learn_12','trade_3','trade_12','combo_12','offer_ai','offer_stream','offer_ai_name','offer_stream_name'];
+            keys.forEach(k => { 
+                const el = document.getElementById(k);
+                if(el && saved[k]) el.value = saved[k]; 
+            });
+        }
+
+        function savePrices() {
+            const prices = {};
+            const keys = ['ai_3','ai_12','ent_3','ent_12','learn_3','learn_12','trade_3','trade_12','combo_12','offer_ai','offer_stream','offer_ai_name','offer_stream_name'];
+            keys.forEach(k => { 
+                const el = document.getElementById(k);
+                if(el) prices[k] = el.value; 
+            });
+            localStorage.setItem('rynex_prices', JSON.stringify(prices));
+            alert("All Store Prices & Offers Updated!");
+        }
+    </script>
+</body>
+</html>

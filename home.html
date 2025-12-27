@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rynex Store - Dashboard</title>
+    <style>
+        * { box-sizing: border-box; font-family: 'Inter', sans-serif; margin: 0; padding: 0; }
+        body { background: #000; overflow-x: hidden; display: flex; min-height: 100vh; color: white; }
+
+        #stars-container { position: fixed; width: 100%; height: 100%; background: radial-gradient(circle at center, #111 0%, #000 100%); z-index: -1; }
+        .star { position: absolute; background: white; border-radius: 50%; opacity: 0.5; animation: move linear infinite; }
+        @keyframes move { from { transform: translateY(0); } to { transform: translateY(-100vh); } }
+
+        /* Sidebar */
+        .sidebar { width: 250px; background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(20px); border-right: 1px solid rgba(255, 255, 255, 0.1); display: flex; flex-direction: column; padding: 30px 0; position: fixed; height: 100vh; z-index: 10; }
+        .logo { font-size: 24px; font-weight: bold; text-align: center; margin-bottom: 40px; letter-spacing: 2px; text-transform: uppercase; }
+        .nav-links a { padding: 15px 30px; cursor: pointer; color: #888; text-decoration: none; display: block; transition: 0.3s; border-left: 4px solid transparent; font-size: 14px; }
+        .nav-links a:hover, .nav-links a.active { color: #fff; background: rgba(255, 255, 255, 0.05); border-left: 4px solid #fff; }
+
+        /* Main Content */
+        .content { flex: 1; margin-left: 250px; padding: 35px; z-index: 5; }
+        .section-title { font-size: 14px; margin: 40px 0 15px; border-bottom: 1px solid #222; padding-bottom: 8px; text-transform: uppercase; letter-spacing: 2px; color: #888; }
+
+        /* Plans Grid */
+        .plans-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+        .plan-card { background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 15px; padding: 25px; transition: 0.3s; display: flex; flex-direction: column; }
+        .plan-card:hover { border-color: rgba(255,255,255,0.4); transform: translateY(-3px); }
+        .plan-name { font-size: 18px; font-weight: bold; margin-bottom: 8px; }
+        .plan-desc { font-size: 12px; color: #777; margin-bottom: 20px; line-height: 1.5; min-height: 40px; }
+        
+        .price-box { display: flex; gap: 10px; margin-top: auto; }
+        .buy-option { flex: 1; background: rgba(255, 255, 255, 0.05); border: 1px solid #333; border-radius: 10px; padding: 10px; text-align: center; cursor: pointer; transition: 0.2s; }
+        .buy-option:hover { background: #fff; border-color: #fff; }
+        .buy-option:hover span { color: #000; }
+        .p-dur { font-size: 9px; color: #888; display: block; text-transform: uppercase; }
+        .p-price { font-size: 15px; font-weight: bold; color: #fff; }
+
+        .special-card { border: 1px solid #f1c40f !important; background: linear-gradient(135deg, rgba(241, 196, 15, 0.05) 0%, rgba(0,0,0,1) 100%) !important; }
+        .special-card .p-price { color: #f1c40f; }
+
+        /* Modals */
+        .modal { display: none; position: fixed; z-index: 100; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); backdrop-filter: blur(10px); }
+        .modal-content { background: #0a0a0a; margin: 8% auto; padding: 25px; border: 1px solid #333; width: 90%; max-width: 380px; border-radius: 20px; text-align: center; }
+        .main-buy-btn { width: 100%; padding: 15px; background: #fff; color: #000; border: none; border-radius: 10px; font-weight: bold; margin-top: 15px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; }
+        .wa-btn { background: #25D366; color: white; }
+        .tg-btn { background: #0088cc; color: white; }
+    </style>
+</head>
+<body>
+
+<div id="stars-container"></div>
+
+<div class="sidebar">
+    <div class="logo">Rynex <span>Store</span></div>
+    <nav class="nav-links">
+        <a href="home.html" class="active">Dashboard</a>
+        <a href="orders.html">Recent Orders</a>
+        <a href="settings.html">Settings</a> 
+        <a href="admin.html" id="adminLink" style="color: #f1c40f; border-top: 1px solid #222; margin-top: 10px; display: none;">Admin Panel</a>
+        <a href="logout.html" style="color: #ff4d4d;">Logout</a>
+    </nav>
+</div>
+
+<div class="content">
+    <h1 id="welcomeText" style="font-size: 26px;">Welcome!</h1>
+    <p id="userIdDisplay" style="color: #2ecc71; font-family: monospace; font-size: 13px; margin-bottom: 5px;"></p>
+
+    <h2 class="section-title">Available Plans</h2>
+    <div class="plans-grid">
+        <div class="plan-card">
+            <div class="plan-name">AI Pack</div>
+            <div class="plan-desc">ChatGPT Plus, Gemini Advanced, Claude Pro & Canva Pro</div>
+            <div class="price-box">
+                <div class="buy-option" onclick="confirmOrder('AI Pack (3M)', 'p-ai-3')"><span class="p-dur">3-Month</span><span class="p-price" id="p-ai-3">$15.00</span></div>
+                <div class="buy-option" onclick="confirmOrder('AI Pack (12M)', 'p-ai-12')"><span class="p-dur">12-Month</span><span class="p-price" id="p-ai-12">$45.00</span></div>
+            </div>
+        </div>
+
+        <div class="plan-card">
+            <div class="plan-name">Entertainment</div>
+            <div class="plan-desc">Netflix 4K, Disney+, Prime Video, Spotify & YouTube</div>
+            <div class="price-box">
+                <div class="buy-option" onclick="confirmOrder('Ent (3M)', 'p-ent-3')"><span class="p-dur">3-Month</span><span class="p-price" id="p-ent-3">$15.00</span></div>
+                <div class="buy-option" onclick="confirmOrder('Ent (12M)', 'p-ent-12')"><span class="p-dur">12-Month</span><span class="p-price" id="p-ent-12">$45.00</span></div>
+            </div>
+        </div>
+
+        <div class="plan-card" style="border: 2px solid #fff;">
+            <div class="plan-name">Combo Yearly 🔥</div>
+            <div class="plan-desc">All 19+ premium services for one full year.</div>
+            <div class="price-box">
+                <div class="buy-option" style="background: #fff; width: 100%;" onclick="confirmOrder('Combo Yearly', 'p-combo-12')">
+                    <span class="p-dur" style="color:#666">Full Year Access</span>
+                    <span class="p-price" id="p-combo-12" style="color:#000">$55.00</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <h2 class="section-title" style="color: #f1c40f;">✨ Special Flash Offers</h2>
+    <div class="plans-grid">
+        <div class="plan-card special-card">
+            <div class="plan-name" id="offer_ai_name_display">Mega AI Bundle</div>
+            <div class="plan-desc">Ultimate AI Toolkit with Lifetime Updates.</div>
+            <div class="price-box">
+                <div class="buy-option" style="width: 100%; border-color: #f1c40f;" onclick="triggerOfferOrder(1)">
+                    <span class="p-dur">Flash Sale</span>
+                    <span class="p-price" id="p-offer-ai">$35.00</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="confirmModal" class="modal">
+    <div class="modal-content">
+        <h2 id="confItem">Item Name</h2>
+        <p id="confPrice" style="font-size: 32px; margin: 15px 0; font-weight: bold; color: #2ecc71;">$0.00</p>
+        <button class="main-buy-btn" onclick="openPaymentModal()">Confirm & Buy</button>
+        <p onclick="closeModal('confirmModal')" style="margin-top: 15px; color: #555; cursor: pointer; font-size: 12px;">Cancel</p>
+    </div>
+</div>
+
+<div id="paymentModal" class="modal">
+    <div class="modal-content">
+        <h3>Select Payment Method</h3>
+        <button class="main-buy-btn" style="background: #111; color: #fff; border: 1px solid #333;" onclick="openAppModal('Bank Transfer')">🏦 Bank Transfer</button>
+        <button class="main-buy-btn" style="background: #111; color: #fff; border: 1px solid #333;" onclick="openAppModal('Binance Pay')">💰 Binance Pay</button>
+        <p onclick="closeModal('paymentModal')" style="margin-top: 15px; color: #555; cursor: pointer; font-size: 12px;">Back</p>
+    </div>
+</div>
+
+<div id="appModal" class="modal">
+    <div class="modal-content">
+        <h3 id="methodText">Contact Admin</h3>
+        <button class="main-buy-btn wa-btn" onclick="finalizeOrder('WA')">💬 WhatsApp</button>
+        <button class="main-buy-btn tg-btn" onclick="finalizeOrder('TG')">✈️ Telegram</button>
+        <p onclick="closeModal('appModal')" style="margin-top: 15px; color: #555; cursor: pointer; font-size: 12px;">Back</p>
+    </div>
+</div>
+
+<script>
+    let currentItem = ""; let currentPrice = ""; let currentMethod = "";
+
+    function confirmOrder(name, priceId) {
+        currentItem = name;
+        currentPrice = document.getElementById(priceId).innerText;
+        document.getElementById('confItem').innerText = name;
+        document.getElementById('confPrice').innerText = currentPrice;
+        document.getElementById('confirmModal').style.display = "block";
+    }
+
+    function triggerOfferOrder(num) {
+        if(num === 1) {
+            confirmOrder(document.getElementById('offer_ai_name_display').innerText, 'p-offer-ai');
+        } else {
+            confirmOrder(document.getElementById('offer_stream_name_display').innerText, 'p-offer-stream');
+        }
+    }
+
+    function openPaymentModal() { closeModal('confirmModal'); document.getElementById('paymentModal').style.display = "block"; }
+    function openAppModal(method) { currentMethod = method; document.getElementById('methodText').innerText = method; closeModal('paymentModal'); document.getElementById('appModal').style.display = "block"; }
+    function closeModal(id) { document.getElementById(id).style.display = "none"; }
+
+    function finalizeOrder(app) {
+        const id = localStorage.getItem('current_user_id') || "RYN-USER";
+        const message = `Hello! I want to buy ${currentItem} (${currentPrice}) via ${currentMethod}. ID: ${id}`;
+        
+        let orders = JSON.parse(localStorage.getItem('rynex_orders')) || [];
+        orders.unshift({ userId: id, item: currentItem, price: currentPrice, date: new Date().toLocaleString(), status: "Pending", method: currentMethod });
+        localStorage.setItem('rynex_orders', JSON.stringify(orders));
+
+        if(app === 'WA') {
+            window.open(`https://wa.me/94750810385?text=${encodeURIComponent(message)}`, '_blank');
+        } else {
+            window.open(`https://t.me/rynex03?text=${encodeURIComponent(message)}`, '_blank');
+        }
+    }
+
+    window.onload = function() {
+        // Price Loading
+        const prices = JSON.parse(localStorage.getItem('rynex_prices')) || {};
+        const map = { 
+            'ai_3':'p-ai-3','ai_12':'p-ai-12','ent_3':'p-ent-3','ent_12':'p-ent-12',
+            'learn_3':'p-learn-3','learn_12':'p-learn-12','trade_3':'p-trade-3',
+            'trade_12':'p-trade-12','combo_12':'p-combo-12',
+            'offer_ai':'p-offer-ai','offer_stream':'p-offer-stream',
+            'offer_ai_name':'offer_ai_name_display','offer_stream_name':'offer_stream_name_display'
+        };
+
+        for(let key in map) { 
+            if(prices[key]) { 
+                let el = document.getElementById(map[key]); 
+                if(el) el.innerText = prices[key];
+            } 
+        }
+
+        // Admin Link Visibility Control
+        const userId = localStorage.getItem('current_user_id');
+        // මෙහි "RYN-ADMIN" වෙනුවට ඔබේ නියම Admin ID එක දමන්න
+        if(userId === "RYN-ADMIN") {
+            document.getElementById('adminLink').style.display = "block";
+        }
+        
+        document.getElementById('welcomeText').innerText = "Welcome, " + (localStorage.getItem('user_name') || "User");
+        document.getElementById('userIdDisplay').innerText = "ID: " + (userId || "RYN-0000");
+    };
+
+    // Stars background logic
+    const container = document.getElementById('stars-container');
+    for (let i = 0; i < 40; i++) {
+        const star = document.createElement('div');
+        star.className = 'star';
+        star.style.width = star.style.height = Math.random() * 2 + 'px';
+        star.style.left = Math.random() * 100 + 'vw';
+        star.style.top = Math.random() * 100 + 'vh';
+        star.style.animationDuration = (Math.random() * 20 + 10) + 's';
+        container.appendChild(star);
+    }
+</script>
+</body>
+</html>
